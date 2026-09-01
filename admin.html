@@ -141,6 +141,7 @@
     <div class="cal-nav-label" id="cal-nav-label"></div>
     <button onclick="navNext()">▶</button>
     <button onclick="navToday()" style="padding:0 10px;font-size:12px;font-weight:600;height:32px;width:auto">今日</button>
+    <button onclick="jumpToWeekOf('2026-09-01')" style="padding:0 10px;font-size:12px;font-weight:600;height:32px;width:auto">9月1週</button>
     <div class="view-tabs">
       <button class="view-tab" id="tab-month" onclick="setView('month')">月</button>
       <button class="view-tab active" id="tab-week"  onclick="setView('week')">週</button>
@@ -375,6 +376,17 @@ function navNext() {
 function navToday() {
   weekOffset = 0; monthOffset = 0; dayDate = new Date();
   renderView();
+}
+function jumpToWeekOf(dateStr) {
+  const target = new Date(dateStr + 'T00:00:00');
+  const today = new Date(), todayDow = today.getDay();
+  const thisMonday = new Date(today);
+  thisMonday.setDate(today.getDate() - (todayDow === 0 ? 6 : todayDow - 1));
+  const targetDow = target.getDay();
+  const targetMonday = new Date(target);
+  targetMonday.setDate(target.getDate() - (targetDow === 0 ? 6 : targetDow - 1));
+  weekOffset = Math.round((targetMonday - thisMonday) / (7 * 24 * 60 * 60 * 1000));
+  if (currentView !== 'week') setView('week'); else renderView();
 }
 function renderView() {
   if (currentView === 'month') renderMonthView();
